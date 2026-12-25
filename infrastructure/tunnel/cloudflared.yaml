@@ -1,0 +1,41 @@
+# DEMO ONLY: gives the responder a temporary public HTTPS URL without a domain.
+# The URL is random and changes whenever this pod restarts. Webhooks pass through
+# Cloudflare; the responder still verifies PagerDuty's signature on each one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflared
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cloudflared
+  template:
+    metadata:
+      labels:
+        app: cloudflared
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: cloudflared
+          image: cloudflare/cloudflared:2026.12.2
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --url
+            - http://incident-responder-incident-responder:80
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi

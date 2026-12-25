@@ -1,0 +1,44 @@
+# Crashes because the Service orders-db does not exist. It recovers once you run:
+#   kubectl create service clusterip orders-db --tcp=5432 -n demo
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "INFO starting checkout-api"
+              echo "INFO connecting to postgres at orders-db.demo.svc:5432"
+              sleep 10
+              if ! nslookup orders-db.demo.svc.cluster.local >/dev/null 2>&1; then
+                echo "FATAL could not resolve host orders-db.demo.svc: no such service"
+                exit 1
+              fi
+              echo "INFO checkout-api is ready"
+              exec sleep 2147483647
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi

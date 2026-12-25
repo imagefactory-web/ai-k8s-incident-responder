@@ -1,0 +1,41 @@
+# Is OOMKilled because it needs about 48 MiB but may use only 32 MiB. It recovers with:
+#   kubectl set resources deployment/report-worker -n demo --limits=memory=128Mi
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-worker
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report-worker
+  template:
+    metadata:
+      labels:
+        app: report-worker
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "INFO starting report-worker"
+              sleep 10
+              echo "INFO loading monthly report into memory"
+              dd if=/dev/zero of=/dev/null bs=48M count=1 2>/dev/null || exit 1
+              echo "INFO report-worker is ready"
+              exec sleep 2147483647
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi

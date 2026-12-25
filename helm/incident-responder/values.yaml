@@ -1,0 +1,40 @@
+image:
+  repository: incident-responder
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+secretName: incident-responder-secrets
+prometheusUrl: http://prometheus:9090
+lokiUrl: http://loki:3100
+# Empty uses the in-cluster Ollama below; set it to use another endpoint.
+vllmBaseUrl: ""
+vllmModel: llama3.2
+httpTimeoutSeconds: 20
+# CPU inference on small nodes is slow.
+vllmTimeoutSeconds: 600
+# Sized for the Ollama context length below; raise both together.
+maxEvidenceChars: "6000"
+ollama:
+  enabled: true
+  image: ollama/ollama:0.40.17
+  contextLength: 4096
+  storageSize: 10Gi
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: "1"
+      memory: 4Gi
+    limits:
+      memory: 5Gi
+lookbackMinutes: 30
+maxAttempts: 5
+persistence:
+  size: 1Gi
+  storageClassName: ""
+service:
+  port: 80
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: incident-responder.example.com
+  tlsSecretName: ""

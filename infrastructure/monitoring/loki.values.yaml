@@ -1,0 +1,45 @@
+# Demo-sized Loki: one replica on one EBS volume. Install as release "loki".
+deploymentMode: Monolithic
+loki:
+  # Single tenant: the responder, Alloy and Grafana send no X-Scope-OrgID header.
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+singleBinary:
+  replicas: 1
+  persistence:
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
+# The default caches request several GiB of memory; a demo does not need them.
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+gateway:
+  enabled: false

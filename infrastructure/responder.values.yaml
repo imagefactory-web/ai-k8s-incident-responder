@@ -1,0 +1,18 @@
+# Points the responder chart at the monitoring releases in this directory.
+# Pass image.repository and image.tag with --set.
+prometheusUrl: http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090
+lokiUrl: http://loki.monitoring.svc:3100
+
+# A 7B model names root causes that llama3.2 (3B) misses. It needs the model-cpu
+# node group from infrastructure/eks/cluster.example.yaml.
+vllmModel: qwen2.5:7b
+vllmTimeoutSeconds: 1200
+ollama:
+  nodeSelector:
+    workload: model
+  resources:
+    requests:
+      cpu: "3"
+      memory: 7Gi
+    limits:
+      memory: 9Gi
