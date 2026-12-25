@@ -8,6 +8,13 @@ remediation.
 **To set everything up from an empty AWS account, including PagerDuty and
 monitoring, follow [docs/SETUP.md](docs/SETUP.md).**
 
+## Architecture
+
+![A failing pod triggers Prometheus, Alertmanager and PagerDuty; a signed webhook reaches the responder, which gathers evidence, asks a local model and posts a note back to PagerDuty](docs/architecture.svg)
+
+This is the demo setup, which receives webhooks through a Cloudflare tunnel. The
+target design below uses an AWS load balancer instead.
+
 ## Target architecture: AWS EKS
 
 This is the **planned** AWS deployment, not a claim that the infrastructure
